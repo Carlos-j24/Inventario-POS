@@ -66,13 +66,17 @@ label input, label select { color: var(--text); }
   background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap;
 }
 .brand { color: var(--brand); }
-.topbar nav { display: flex; gap: 4px; flex: 1; }
+/* Las pestañas bajan de línea en vez de ensanchar la página (en la tablet había que alejar con los dedos).
+   Hasta 1400 px van en su propia fila, debajo del logo y el usuario. */
+.topbar nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; min-width: 0; }
+@media (max-width: 1400px) { .topbar nav { order: 3; flex-basis: 100%; } }
 .tab { border: none; background: none; }
 .tab.active { background: var(--brand); color: var(--brand-ink); }
 .user { color: var(--muted); font-size: 0.9rem; }
 .content { padding: 16px; flex: 1; }
 
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+/* Si una tabla no cabe, se desplaza dentro de su tarjeta y no ensancha la página. */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; overflow-x: auto; }
 .narrow { max-width: 440px; margin: 24px auto; }
 .login { max-width: 360px; margin: 10vh auto; }
 .login-logo { display: block; width: 140px; height: 140px; margin: 0 auto 8px; object-fit: contain; }
@@ -93,8 +97,9 @@ label input, label select { color: var(--text); }
 
 .pos { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
 .two-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+/* minmax(0, 1fr): con 1fr a secas una tabla ancha estira la columna más allá de la pantalla. */
 @media (max-width: 860px) {
-  .pos, .two-cols { grid-template-columns: 1fr; }
+  .pos, .two-cols { grid-template-columns: minmax(0, 1fr); }
 }
 
 .search { width: 100%; font-size: 1.1rem; padding: 12px; margin-bottom: 8px; }
@@ -159,8 +164,11 @@ tr.negative td { background: var(--danger-bg); }
 .badge { border: 1px solid var(--line); color: var(--muted); }
 .sale-detail h3 { font-size: 1rem; margin: 16px 0 6px; }
 .sales-page { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-@media (max-width: 860px) { .sales-page { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .sales-page { grid-template-columns: minmax(0, 1fr); } }
 .sales-list td:nth-child(1), .sales-list td:nth-child(2), .sales-list td:nth-child(3) { white-space: nowrap; }
+/* En media pantalla o en la tablet, la 2.ª y 3.ª columna (moto, cliente, nota...) se parten en vez de desbordar. */
+.two-cols .sales-list td:nth-child(2), .two-cols .sales-list td:nth-child(3) { white-space: normal; }
+@media (max-width: 860px) { .sales-list td:nth-child(-n+3) { white-space: normal; } }
 /* Mantenimientos (spec 012) va en media pantalla: la moto, el dueño y el plan se parten; el estado y el teléfono, no. */
 .sales-list.maintenance-list td { white-space: normal; }
 .maintenance-list .badge, .maintenance-list td .small { white-space: nowrap; }
@@ -230,6 +238,7 @@ button.danger-btn { background: var(--danger); color: #fff; border-color: var(--
   .ticket, .ticket *, .quote-sheet, .quote-sheet * { visibility: visible; }
   .ticket, .quote-sheet { position: absolute; left: 0; top: 0; margin: 0; }
   .ticket { padding: 0; }
+  .card { overflow: visible; }
   .quote-sheet { width: 100%; padding: 0; }
   /* La hoja va en un portal en <body>: lo demás no se imprime ni ocupa lugar (si no, salen hojas en blanco),
      y la ventana que la contiene no la recorta cuando ocupa varias hojas. */
